@@ -20,8 +20,8 @@ type FormState = {
   dueDate: string;
 };
 
-const fieldClass = "mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
-const textareaClass = "mt-2 min-h-32 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+const fieldClass = "mt-2 h-12 w-full rounded-control border border-line/90 bg-surface/90 px-3.5 text-sm text-ink-950 shadow-sm shadow-indigo-950/5 outline-none transition-[border-color,box-shadow,background-color,transform] duration-200 placeholder:text-ink-500 hover:border-brand-100 focus:border-brand-500 focus:bg-surface focus:ring-4 focus:ring-brand-100 focus:shadow-md focus:shadow-brand-500/10";
+const textareaClass = "mt-2 min-h-36 w-full resize-y rounded-control border border-line/90 bg-surface/90 px-3.5 py-3.5 text-sm leading-6 text-ink-950 shadow-sm shadow-indigo-950/5 outline-none transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-ink-500 hover:border-brand-100 focus:border-brand-500 focus:bg-surface focus:ring-4 focus:ring-brand-100 focus:shadow-md focus:shadow-brand-500/10";
 
 function dateInputValue(value: string | null | undefined) {
   return value ? value.slice(0, 10) : "";
@@ -87,43 +87,43 @@ export function TaskForm({ mode, task }: TaskFormProps) {
   }
 
   return (
-    <form className="space-y-6" onSubmit={handleSubmit} noValidate>
-      {formError && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700" role="alert">{formError}</div>}
+    <form className="animate-fade-in-up space-y-6" onSubmit={handleSubmit} noValidate>
+      {formError && <div className="animate-slide-in rounded-control border border-danger-600/20 bg-danger-50/90 px-4 py-3 text-sm font-medium text-danger-700 shadow-sm" role="alert">{formError}</div>}
       <div>
-        <label htmlFor="title" className="text-sm font-semibold text-slate-800">Title</label>
-        <input id="title" className={`${fieldClass} ${fieldErrors.title ? "border-rose-400" : ""}`} value={form.title} onChange={(event) => update("title", event.target.value)} maxLength={150} required />
+        <label htmlFor="title" className="font-display text-sm font-semibold text-ink-800">Title <span className="ml-1 font-mono text-[10px] font-medium uppercase tracking-wider text-brand-600">Required</span></label>
+        <input id="title" className={`${fieldClass} ${fieldErrors.title ? "border-danger-500" : ""}`} value={form.title} onChange={(event) => update("title", event.target.value)} maxLength={150} required />
         <FieldError message={fieldErrors.title} />
       </div>
       <div>
-        <label htmlFor="description" className="text-sm font-semibold text-slate-800">Description <span className="font-normal text-slate-400">(optional)</span></label>
-        <textarea id="description" className={`${textareaClass} ${fieldErrors.description ? "border-rose-400" : ""}`} value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={2000} />
-        <div className="mt-1 flex justify-between text-xs text-slate-400"><FieldError message={fieldErrors.description} /><span>{form.description.length}/2000</span></div>
+        <label htmlFor="description" className="font-display text-sm font-semibold text-ink-800">Description <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-500">Optional</span></label>
+        <textarea id="description" className={`${textareaClass} ${fieldErrors.description ? "border-danger-500" : ""}`} value={form.description} onChange={(event) => update("description", event.target.value)} maxLength={2000} />
+        <div className="mt-1 flex justify-between text-xs text-ink-500"><FieldError message={fieldErrors.description} /><span>{form.description.length}/2000</span></div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="status" className="text-sm font-semibold text-slate-800">Status</label>
+          <label htmlFor="status" className="font-display text-sm font-semibold text-ink-800">Status</label>
           <select id="status" className={fieldClass} value={form.status} onChange={(event) => update("status", event.target.value as TaskStatus)}>{TASK_STATUSES.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select>
           <FieldError message={fieldErrors.status} />
         </div>
         <div>
-          <label htmlFor="priority" className="text-sm font-semibold text-slate-800">Priority</label>
+          <label htmlFor="priority" className="font-display text-sm font-semibold text-ink-800">Priority</label>
           <select id="priority" className={fieldClass} value={form.priority} onChange={(event) => update("priority", event.target.value as TaskPriority)}>{TASK_PRIORITIES.map((priority) => <option key={priority} value={priority}>{priority}</option>)}</select>
           <FieldError message={fieldErrors.priority} />
         </div>
       </div>
       <div>
-        <label htmlFor="dueDate" className="text-sm font-semibold text-slate-800">Due date <span className="font-normal text-slate-400">(optional)</span></label>
-        <input id="dueDate" type="date" className={`${fieldClass} ${fieldErrors.dueDate ? "border-rose-400" : ""}`} value={form.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
+        <label htmlFor="dueDate" className="font-display text-sm font-semibold text-ink-800">Due date <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-500">Optional</span></label>
+        <input id="dueDate" type="date" className={`${fieldClass} ${fieldErrors.dueDate ? "border-danger-500" : ""}`} value={form.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
         <FieldError message={fieldErrors.dueDate} />
       </div>
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
-        <Button type="button" variant="secondary" onClick={() => router.push("/tasks")} disabled={saving}>Cancel</Button>
-        <Button type="submit" disabled={saving}>{saving ? <Spinner label="Saving…" /> : mode === "create" ? "Create task" : "Save changes"}</Button>
+      <div className="flex flex-col-reverse gap-3 border-t border-line/80 pt-6 sm:flex-row sm:justify-end">
+        <Button type="button" variant="ghost" className="border border-line bg-surface/70" onClick={() => router.push("/tasks")} disabled={saving}>Cancel</Button>
+        <Button type="submit" className="bg-gradient-to-r from-brand-600 to-violet-600 shadow-lg shadow-brand-600/20 hover:from-brand-700 hover:to-violet-700" disabled={saving}>{saving ? <Spinner label="Saving…" /> : mode === "create" ? "Create task" : "Save changes"}</Button>
       </div>
     </form>
   );
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <span className="mt-1 block text-xs font-medium text-rose-600" role="alert">{message}</span> : null;
+  return message ? <span className="mt-1 block text-xs font-medium text-danger-700" role="alert">{message}</span> : null;
 }

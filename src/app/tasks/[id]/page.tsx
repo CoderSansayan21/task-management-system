@@ -27,13 +27,13 @@ export default function EditTaskPage() {
   }, [params.id]);
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-[calc(100vh-4rem)] bg-transparent">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <Link href="/tasks" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">← Back to tasks</Link>
+        <Link href="/tasks" className="text-sm font-semibold text-brand-700 transition-colors hover:text-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">← Back to tasks</Link>
         {loading && <div className="flex justify-center py-24"><Spinner label="Loading task…" /></div>}
-        {!loading && error === "not-found" && <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h1 className="text-2xl font-bold text-slate-950">Task not found</h1><p className="mt-2 text-sm text-slate-600">This task may have been deleted or the link may be incorrect.</p><Link href="/tasks" className="mt-6 inline-flex min-h-10 items-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-700">Return to tasks</Link></div>}
-        {!loading && error && error !== "not-found" && <div className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-medium text-rose-700" role="alert">{error}</div>}
-        {!loading && task && <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60 sm:p-8"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600">Edit task</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Update your task</h1><p className="mt-2 text-sm leading-6 text-slate-600">Keep the details current so your next action stays obvious.</p><div className="mt-8"><TaskForm mode="edit" task={task} /></div></div>}
+        {!loading && error === "not-found" && <div className="animate-fade-in-up mt-8 rounded-[1.5rem] border border-white/70 bg-white/75 p-8 text-center shadow-2xl shadow-indigo-900/10 backdrop-blur-xl"><h1 className="font-display text-2xl font-bold text-ink-950">Task not found</h1><p className="mt-2 text-sm text-ink-600">This task may have been deleted or the link may be incorrect.</p><Link href="/tasks" className="mt-6 inline-flex min-h-10 items-center rounded-control bg-gradient-to-r from-brand-600 to-violet-600 px-4 text-sm font-semibold text-surface shadow-lg shadow-brand-600/20 transition-colors hover:from-brand-700 hover:to-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">Return to tasks</Link></div>}
+        {!loading && error && error !== "not-found" && <div className="animate-slide-in mt-8 rounded-card border border-danger-600/20 bg-danger-50 p-6 text-center text-sm font-medium text-danger-700" role="alert">{error}</div>}
+        {!loading && task && <div className="animate-fade-in-up relative mt-8 overflow-hidden rounded-[1.5rem] border border-white/70 bg-white/75 p-5 shadow-2xl shadow-indigo-900/10 backdrop-blur-xl sm:p-8"><div className="pointer-events-none absolute -right-20 -top-20 size-48 rounded-full bg-violet-200/50 blur-3xl" /><div className="relative"><p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-600">Edit task</p><h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink-950">Update your task</h1><p className="mt-3 text-sm leading-6 text-ink-600">Keep the details current so your next action stays obvious.</p><div className="mt-8"><TaskForm mode="edit" task={task} /></div></div></div>}
       </div>
     </main>
   );
