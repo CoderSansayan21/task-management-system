@@ -29,7 +29,6 @@ const tasks = [
 async function main() {
   await prisma.task.deleteMany();
   await prisma.task.createMany({ data: tasks });
-  console.log(`Seeded ${tasks.length} tasks.`);
 }
 
 main()

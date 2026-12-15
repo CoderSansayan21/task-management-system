@@ -24,7 +24,6 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
-    "@prisma/prisma7": "^7.10.1",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
