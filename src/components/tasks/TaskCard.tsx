@@ -64,7 +64,6 @@ export function TaskCard({ task, onDelete, index = 0, isRemoving = false }: Task
             <Badge value={task.status} />
             <Badge value={task.priority} />
           </div>
-          <span className="rounded-full border border-white/30 bg-slate-950/25 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/90 backdrop-blur-md">{cover.name}</span>
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">

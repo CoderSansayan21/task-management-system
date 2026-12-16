@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Pagination } from "@/components/ui/Pagination";
 import { TaskCard } from "@/components/tasks/TaskCard";
 import { TaskFilters } from "@/components/tasks/TaskFilters";
+import { useToast } from "@/components/ui/Toast";
 import type { Task, TaskPriority, TaskStatus } from "@/types/task";
 
 const LIMIT = 9;
@@ -89,6 +90,7 @@ function queryValue(value: string | null, fallback = "") { return value ?? fallb
 
 export function TaskList() {
   const router = useRouter();
+  const toast = useToast();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const page = Math.max(1, Number(searchParams.get("page") || "1"));
@@ -102,7 +104,6 @@ export function TaskList() {
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState("");
 
   const setQuery = useCallback((changes: Record<string, string>) => {
     setLoading(true);
@@ -138,22 +139,23 @@ export function TaskList() {
 
   function handleDelete(task: Task) {
     setDeleteTarget(task);
-    setFeedback("");
   }
 
   async function confirmDelete() {
     if (!deleteTarget) return;
+    const taskToDelete = deleteTarget;
     setDeleting(true);
-    setRemovingId(deleteTarget.id);
+    setRemovingId(taskToDelete.id);
     try {
-      await deleteTask(deleteTarget.id);
+      await deleteTask(taskToDelete.id);
       setDeleteTarget(null);
-      setFeedback(`“${deleteTarget.title}” was deleted.`);
+      toast.success("Task deleted", `“${taskToDelete.title}” was deleted successfully.`);
       if (data.tasks.length === 1 && page > 1) setQuery({ page: String(page - 1) });
       else setRetry((value) => value + 1);
     } catch (requestError) {
       setRemovingId(null);
-      setFeedback(requestError instanceof ApiRequestError ? requestError.message : "Unable to delete this task.");
+      const message = requestError instanceof ApiRequestError ? requestError.message : "Unable to delete this task.";
+      toast.error("Unable to delete task", message);
     } finally {
       setDeleting(false);
     }
@@ -173,7 +175,6 @@ export function TaskList() {
       </section>
       <StatusAnalytics tasks={data.tasks} />
       <TaskFilters key={search} search={search} status={status} priority={priority} onSearchChange={handleSearchChange} onStatusChange={handleStatusChange} onPriorityChange={handlePriorityChange} onClear={clearFilters} hasFilters={hasFilters} />
-      {feedback && <div className={`animate-slide-in rounded-control border px-4 py-3 text-sm font-medium ${feedback.includes("deleted") ? "border-success-700/20 bg-success-50 text-success-700" : "border-danger-600/20 bg-danger-50 text-danger-700"}`} role="status">{feedback}</div>}
       {loading && data.tasks.length === 0 && <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading tasks" aria-busy="true">{Array.from({ length: 6 }, (_, index) => <div key={index} className="skeleton-shimmer h-64 rounded-card border border-line" />)}</div>}
       {error && <div className="animate-slide-in rounded-card border border-danger-600/20 bg-danger-50 p-6 text-center"><p className="font-semibold text-danger-700">We couldn’t load your tasks.</p><p className="mt-1 text-sm text-danger-700/85">{error}</p><Button className="mt-4" variant="secondary" onClick={() => { setLoading(true); setRetry((value) => value + 1); }}>Retry</Button></div>}
       {empty && <div className="animate-fade-up rounded-card border border-dashed border-line-strong bg-surface px-6 py-16 text-center shadow-card"><div className="animate-float mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><svg viewBox="0 0 64 64" className="size-9" fill="none" aria-hidden="true"><rect x="15" y="13" width="34" height="40" rx="6" stroke="currentColor" strokeWidth="3" /><path d="m23 33 6 6 13-14" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><path d="M24 8h16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></div><h2 className="mt-5 text-lg font-bold text-ink-950">No tasks found</h2><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-500">Try adjusting {filterKey ? "your filters" : "your view"}, or create a task to get started.</p>{hasFilters && <Button variant="secondary" className="mt-5" onClick={() => router.push(pathname)}>Clear filters</Button>}</div>}

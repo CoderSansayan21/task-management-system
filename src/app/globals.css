@@ -184,3 +184,39 @@ button, input, select, textarea { font: inherit; }
     transition-duration: 1ms !important;
   }
 }
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.toast-in {
+  animation: toast-in 250ms ease-out both;
+}
+
+.toast-out {
+  animation: toast-out 200ms ease-in both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-in,
+  .toast-out {
+    animation-duration: 1ms;
+  }
+}

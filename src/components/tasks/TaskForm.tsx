@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createTask, updateTask, ApiRequestError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
+import { useToast } from "@/components/ui/Toast";
 import { TASK_PRIORITIES, TASK_STATUSES, type Task, type TaskInput, type TaskPriority, type TaskStatus } from "@/types/task";
 
 type TaskFormProps = {
@@ -27,8 +28,17 @@ function dateInputValue(value: string | null | undefined) {
   return value ? value.slice(0, 10) : "";
 }
 
+function todayDateInputValue() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function TaskForm({ mode, task }: TaskFormProps) {
   const router = useRouter();
+  const toast = useToast();
   const [form, setForm] = useState<FormState>({
     title: task?.title ?? "",
     description: task?.description ?? "",
@@ -52,6 +62,9 @@ export function TaskForm({ mode, task }: TaskFormProps) {
     if (!title) nextErrors.title = "Title is required.";
     if (title.length > 150) nextErrors.title = "Title must be 150 characters or fewer.";
     if (form.description.length > 2000) nextErrors.description = "Description must be 2000 characters or fewer.";
+    if (form.dueDate && form.dueDate < todayDateInputValue()) {
+      nextErrors.dueDate = "Due date cannot be in the past.";
+    }
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
       return;
@@ -69,17 +82,28 @@ export function TaskForm({ mode, task }: TaskFormProps) {
     setFormError("");
     setFieldErrors({});
     try {
-      if (mode === "create") await createTask(data);
-      else if (task) await updateTask(task.id, data);
+      if (mode === "create") {
+        await createTask(data);
+        toast.success("Task created", "Your task was created successfully.");
+      } else if (task) {
+        await updateTask(task.id, data);
+        toast.success("Task updated", "Your changes were saved successfully.");
+      }
       router.push("/tasks");
     } catch (error) {
       if (error instanceof ApiRequestError) {
         const errors: Record<string, string> = {};
         error.details?.forEach((detail) => { errors[detail.field] = detail.message; });
         setFieldErrors(errors);
-        setFormError(error.status === 400 ? "Please correct the highlighted fields." : error.message);
+        if (error.status === 400) {
+          setFormError("Please correct the highlighted fields.");
+        } else {
+          setFormError(error.message);
+          toast.error("Unable to save task", error.message);
+        }
       } else {
         setFormError("Something went wrong. Please try again.");
+        toast.error("Unable to save task", "Something went wrong. Please try again.");
       }
     } finally {
       setSaving(false);
@@ -113,7 +137,7 @@ export function TaskForm({ mode, task }: TaskFormProps) {
       </div>
       <div>
         <label htmlFor="dueDate" className="font-display text-sm font-semibold text-ink-800">Due date <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-ink-500">Optional</span></label>
-        <input id="dueDate" type="date" className={`${fieldClass} ${fieldErrors.dueDate ? "border-danger-500" : ""}`} value={form.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
+        <input id="dueDate" type="date" min={todayDateInputValue()} className={`${fieldClass} ${fieldErrors.dueDate ? "border-danger-500" : ""}`} value={form.dueDate} onChange={(event) => update("dueDate", event.target.value)} />
         <FieldError message={fieldErrors.dueDate} />
       </div>
       <div className="flex flex-col-reverse gap-3 border-t border-line/80 pt-6 sm:flex-row sm:justify-end">

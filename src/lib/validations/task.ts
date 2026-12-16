@@ -19,9 +19,18 @@ function isValidDate(value: string): boolean {
   return !Number.isNaN(Date.parse(value));
 }
 
+function todayDateString(): string {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 const dueDateSchema = z
   .string()
   .refine(isValidDate, "Invalid date")
+  .refine((value) => value.slice(0, 10) >= todayDateString(), "Due date cannot be in the past")
   .transform((value) => new Date(value));
 
 const descriptionSchema = z.preprocess(
