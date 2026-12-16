@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
@@ -40,6 +41,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </span>
               <span className="text-sm font-semibold tracking-tight text-ink-950 sm:text-base">Taskflow</span>
             </div>
+            <Link
+              href="/feedback"
+              className="ml-auto rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+              Feedback
+            </Link>
           </div>
         </header>
         {children}
